@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects | Uday S B</title>
+<meta name="description" content="Portfolio projects in Power BI, Python, SQL, web development and automation.">
+<meta name="theme-color" content="#0b1020">
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main" class="wrap" tabindex="-1">
+<ol class="crumbs"><li><a href="index.html">Home</a></li><li aria-current="page">Projects</li></ol>
+<p class="eyebrow">Portfolio</p>
+<h1>Projects</h1>
+<p class="lead">Search or filter by area, then open a project to see the details.</p>
+
+<div class="toolbar" role="search">
+  <label class="search"><span aria-hidden="true">🔍</span><span class="sr-only">Search projects</span>
+    <input id="q" type="search" placeholder="Search projects, e.g. sales, churn, React" autocomplete="off"></label>
+  <div class="chips" id="filters" role="group" aria-label="Filter by area"></div>
+</div>
+<p class="result-line" id="count" aria-live="polite"></p>
+<div class="grid" id="list"></div>
+<div class="empty" id="empty" hidden>No projects match. <button class="chip" type="button" id="reset">Clear filters</button></div>
+
+<script>
+  var cats = ['All'].concat(categories());
+  var state = { cat: cats.indexOf(qs.get('cat')) > -1 ? qs.get('cat') : 'All', q: qs.get('q') || '' };
+  var fl = document.getElementById('filters'), list = document.getElementById('list'), q = document.getElementById('q');
+  q.value = state.q;
+  cats.forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.cat = c;
+    b.innerHTML = (c === 'All' ? '' : '<span aria-hidden="true">' + catOf(c).icon + '</span>') + esc(c) +
+      ' <small>' + (c === 'All' ? PROJECTS.length : countIn(c)) + '</small>';
+    b.addEventListener('click', function () { state.cat = c; apply(); });
+    fl.appendChild(b);
+  });
+  function apply() {
+    var term = state.q.trim().toLowerCase();
+    var shown = PROJECTS.filter(function (p) {
+      return (state.cat === 'All' || p.category === state.cat) &&
+        (!term || (p.name + ' ' + p.category + ' ' + p.id).toLowerCase().indexOf(term) > -1);
+    });
+    renderProjects(list, shown);
+    Array.prototype.forEach.call(fl.children, function (b) { b.setAttribute('aria-pressed', b.dataset.cat === state.cat ? 'true' : 'false'); });
+    document.getElementById('count').textContent = 'Showing ' + shown.length + ' of ' + PROJECTS.length + ' projects' + (state.cat !== 'All' ? ' in ' + state.cat : '');
+    document.getElementById('empty').hidden = shown.length > 0;
+  }
+  q.addEventListener('input', function () { state.q = q.value; apply(); });
+  document.getElementById('reset').addEventListener('click', function () { state = { cat: 'All', q: '' }; q.value = ''; apply(); q.focus(); });
+  apply();
+</script>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>
